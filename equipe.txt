@@ -64,3 +64,9 @@ Photo : seb.jpg
 Moto : Honda CBR 1000 RR (auparavant Suzuki GSR 750)
 Discipline : Vitesse
 Texte : Seb a fait ses débuts sur piste en GSR 750. Une progression éclair qui l'a vite poussé à passer à la vitesse supérieure : le voilà désormais au guidon d'une CBR 1000 RR ! (Photo : D-Photos)
+
+Nom : Ludo alias « GUGUS »
+Photo : ludo.jpg
+Moto : Yamaha R7 (auparavant Suzuki GSX-R 600)
+Discipline : Vitesse
+Texte : Ludo, alias « GUGUS », a fait ses débuts sur piste en GSX-R 600. Depuis quelques saisons, il s'est lancé en R7 et enchaîne les tours avec la même envie ! (Photo : D-Photos)
