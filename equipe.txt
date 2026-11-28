@@ -24,6 +24,11 @@
 # =====================================================================
 
 
+Nom : Maxence alias « Maxwell »
+Photo : maxence.jpg
+Discipline : Fondateur, Vitesse
+Texte : Fondateur de la ML Racing Team. Passionné de sport mécanique, Maxence a créé l'association pour partager la piste, faire progresser chacun et réunir une vraie équipe autour de la même passion. Toujours le premier à remettre du gaz !
+
 Nom : Damien
 Photo : damien.jpg
 Moto : KTM
