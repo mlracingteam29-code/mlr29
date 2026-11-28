@@ -53,3 +53,9 @@ Photo : david.jpg
 Moto : YCF (mini moto)
 Discipline : Mini moto
 Texte : David, alias « Pich », lance sa carrière en mini moto ! Petite cylindrée, grosses sensations : la meilleure école pour apprendre le pilotage. (Photo : D-Photos)
+
+Nom : Seb
+Photo : seb.jpg
+Moto : Honda CBR 1000 RR (auparavant Suzuki GSR 750)
+Discipline : Vitesse
+Texte : Seb a fait ses débuts sur piste en GSR 750. Une progression éclair qui l'a vite poussé à passer à la vitesse supérieure : le voilà désormais au guidon d'une CBR 1000 RR ! (Photo : D-Photos)
