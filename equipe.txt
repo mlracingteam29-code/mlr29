@@ -47,3 +47,9 @@ Photo : clement.jpg
 Moto : Yamaha R1 (auparavant Ducati)
 Discipline : Vitesse
 Texte : Après une période Ducati et une absence en outre-mer, Clément fait son grand retour sur la piste au guidon d'une R1. Prêt à remettre du gaz !
+
+Nom : David alias « Pich »
+Photo : david.jpg
+Moto : YCF (mini moto)
+Discipline : Mini moto
+Texte : David, alias « Pich », lance sa carrière en mini moto ! Petite cylindrée, grosses sensations : la meilleure école pour apprendre le pilotage. (Photo : D-Photos)
