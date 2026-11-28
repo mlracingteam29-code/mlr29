@@ -426,3 +426,15 @@ html.is-app header.nav{padding-top:env(safe-area-inset-top)}
   .app-bar{padding:8px 10px;gap:10px}
   .app-bar img{width:36px;height:36px}
 }
+
+/* Multimédia : catégories */
+.mm-cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.mm-chip{background:var(--card);border:1px solid var(--line);color:#ddd;border-radius:99px;padding:8px 14px;font:600 14px "Saira";cursor:pointer}
+.mm-chip span{display:inline-block;min-width:22px;margin-left:4px;padding:0 7px;border-radius:99px;background:#2a2a30;color:#bbb;font-size:12px}
+.mm-chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.mm-chip.on span{background:rgba(0,0,0,.25);color:#fff}
+.mm-chip.vide{opacity:.55}
+.mm-cat{margin-bottom:30px}
+.mm-cat-t{font-size:24px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.album-t{font-family:"Saira Condensed";text-transform:uppercase;font-size:18px;margin:14px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.mm-chip{padding:6px 11px;font-size:13px}.mm-cat-t{font-size:20px}}

@@ -227,6 +227,7 @@
       <h2>Multimédia</h2>
       <p data-txt="multimedia.intro">Photos et vidéos de la team : roulages, courses, enduro, vie du paddock.</p>
     </div>
+    <div class="mm-cats" id="mmCats"></div>
     <div id="videosYT"></div>
     <div id="albums"></div>
     <div class="empty" id="mediaEmpty">Les premières photos et vidéos arrivent bientôt !</div>
@@ -926,14 +927,18 @@ const DEPOT="mlracingteam29-code/mlr29";
   window.refreshMembres=async()=>{ if(!KEY) return; try{ INDEX=await loadIndex(); render(); }catch(_){} if(typeof MLRR!=="undefined") loadRoulages(); };
 })();
 
-/* Multimédia : photos et vidéos du dossier "medias" (sous-dossiers = albums) + liens YouTube de videos.txt */
+/* Multimédia : catégories (dossiers de "medias") → albums (sous-dossiers) → photos/vidéos ; + vidéos YouTube de videos.txt */
 (function(){
   const API="https://api.github.com/repos/"+DEPOT+"/contents/";
   const IMG=/\.(jpe?g|png|gif|webp|avif)$/i, VID=/\.(mp4|webm|mov|m4v)$/i;
+  const CATS=[["piste","🏁 Piste"],["mini-moto","🛵 Mini moto"],["supermotard","🏍️ Supermotard"],["enduro-cross","🌲 Enduro / Cross"],["atelier","🔧 Atelier"]];
+  const norm=n=>n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const catOf=n=>{ const k=norm(n); if(/^piste|circuit/.test(k)) return "piste"; if(/mini/.test(k)) return "mini-moto"; if(/super|motard|sumo/.test(k)) return "supermotard"; if(/enduro|cross|mx/.test(k)) return "enduro-cross"; if(/atelier|meca|garage/.test(k)) return "atelier"; return null; };
+  const LABEL=Object.fromEntries(CATS.concat([["divers","📁 Divers"]]));
   const nice=n=>n.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
   const enc=p=>p.split("/").map(encodeURIComponent).join("/");
   const ls=path=>fetch(API+enc(path),{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-  let shown=false; const markShown=()=>{ if(!shown){ shown=true; $("#mediaEmpty").hidden=true; } };
+  const byName=(a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true});
   let lbList=[], lbIdx=0;
   function lbShow(i){ lbIdx=(i+lbList.length)%lbList.length; const it=lbList[lbIdx]; $("#lbImg").src=it.src; $("#lbImg").alt=it.cap; $("#lbCap").textContent=it.cap+"  ·  "+(lbIdx+1)+" / "+lbList.length; }
   function lbOpen(list,i){ lbList=list; $("#lb").hidden=false; document.body.style.overflow="hidden"; lbShow(i); }
@@ -942,44 +947,78 @@ const DEPOT="mlracingteam29-code/mlr29";
   $("#lb").addEventListener("click",e=>{ if(e.target.id==="lb") lbClose(); });
   document.addEventListener("keydown",e=>{ if($("#lb").hidden) return; if(e.key==="Escape") lbClose(); if(e.key==="ArrowLeft") lbShow(lbIdx-1); if(e.key==="ArrowRight") lbShow(lbIdx+1); });
 
-  function album(title,files){
-    const imgs=files.filter(f=>IMG.test(f.name)), vids=files.filter(f=>VID.test(f.name));
-    if(!imgs.length && !vids.length) return;
-    markShown();
+  const ALBUMS=[]; /* {cat, title, files} */
+  const YT=[];     /* {cat, id, title} */
+  let CUR="tout";
+  const caption=(f,title)=>{ const n=nice(f.name); return (/^\d[\d_ ()n-]*$/.test(n.replace(/\bn\b/g,"")) || (/^[a-z ]+\d+$/i.test(n) && catOf(n)))?title:n; };
+  function albumEl(al,showTitle){
+    const imgs=al.files.filter(f=>IMG.test(f.name)), vids=al.files.filter(f=>VID.test(f.name));
     const sec=document.createElement("div"); sec.className="album";
-    const h=document.createElement("h3"); h.textContent=title;
-    const meta=document.createElement("span"); meta.className="album-meta";
-    meta.textContent=[imgs.length?imgs.length+" photo"+(imgs.length>1?"s":""):"", vids.length?vids.length+" vidéo"+(vids.length>1?"s":""):""].filter(Boolean).join(" · ");
-    h.appendChild(meta); sec.appendChild(h);
+    if(showTitle){ const h=document.createElement("h4"); h.className="album-t"; h.textContent=al.title;
+      const meta=document.createElement("span"); meta.className="album-meta";
+      meta.textContent=[imgs.length?imgs.length+" photo"+(imgs.length>1?"s":""):"", vids.length?vids.length+" vidéo"+(vids.length>1?"s":""):""].filter(Boolean).join(" · ");
+      h.appendChild(meta); sec.appendChild(h); }
     const grid=document.createElement("div"); grid.className="mgrid";
-    const list=imgs.map(f=>({src:enc(f.path),cap:nice(f.name)}));
-    imgs.forEach((f,i)=>{ const b=document.createElement("button"); b.className="thumb"; b.setAttribute("aria-label","Agrandir "+nice(f.name));
-      const im=document.createElement("img"); im.src=enc(f.path); im.alt=nice(f.name); im.loading="lazy"; b.appendChild(im); b.onclick=()=>lbOpen(list,i); grid.appendChild(b); });
+    const list=imgs.map(f=>({src:enc(f.path),cap:caption(f,al.title)}));
+    imgs.forEach((f,i)=>{ const b=document.createElement("button"); b.className="thumb"; b.setAttribute("aria-label","Agrandir la photo");
+      const im=document.createElement("img"); im.src=enc(f.path); im.alt=list[i].cap; im.loading="lazy"; b.appendChild(im); b.onclick=()=>lbOpen(list,i); grid.appendChild(b); });
     vids.forEach(f=>{ const w=document.createElement("div"); w.className="vthumb"; const v=document.createElement("video"); v.src=enc(f.path); v.controls=true; v.preload="metadata"; v.playsInline=true;
-      const c=document.createElement("div"); c.className="vcap"; c.textContent=nice(f.name); w.append(v,c); grid.appendChild(w); });
-    sec.appendChild(grid); $("#albums").appendChild(sec);
+      const c=document.createElement("div"); c.className="vcap"; c.textContent=caption(f,al.title); w.append(v,c); grid.appendChild(w); });
+    sec.appendChild(grid); return sec;
   }
-  ls("medias").then(async items=>{
-    if(!Array.isArray(items)) return;
-    const dirs=items.filter(i=>i.type==="dir").sort((a,b)=>b.name.localeCompare(a.name,"fr",{numeric:true}));
-    for(const d of dirs){ const files=await ls(d.path); if(Array.isArray(files)) album(nice(d.name),files.filter(f=>f.type==="file").sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}))); }
-    const loose=items.filter(i=>i.type==="file").sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
-    if(loose.length) album(dirs.length?"Divers":"Photos et vidéos",loose);
-  });
-  fetch("videos.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
-    const vids=t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l && !l.startsWith("#")).map(l=>{
-      const [a,b]=l.split("|").map(x=>x.trim()); const url=/^https?:/.test(a)?a:b, title=/^https?:/.test(a)?(b||""):a;
-      const m=(url||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m?{id:m[1],title}:null;
-    }).filter(Boolean);
-    if(!vids.length) return; markShown();
-    const sec=document.createElement("div"); sec.className="album";
-    const h=document.createElement("h3"); h.textContent="Vidéos"; sec.appendChild(h);
+  function ytEl(list){
     const grid=document.createElement("div"); grid.className="ygrid";
-    vids.forEach(v=>{ const w=document.createElement("div"); w.className="vthumb";
+    list.forEach(v=>{ const w=document.createElement("div"); w.className="vthumb";
       const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/"+v.id; f.title=v.title||"Vidéo ML Racing Team"; f.loading="lazy";
       f.allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"; f.allowFullscreen=true;
       w.appendChild(f); if(v.title){ const c=document.createElement("div"); c.className="vcap"; c.textContent=v.title; w.appendChild(c); } grid.appendChild(w); });
-    sec.appendChild(grid); $("#videosYT").appendChild(sec);
+    return grid;
+  }
+  const count=c=>ALBUMS.filter(a=>a.cat===c).reduce((n,a)=>n+a.files.filter(f=>IMG.test(f.name)||VID.test(f.name)).length,0)+YT.filter(v=>v.cat===c).length;
+  function render(){
+    const bar=$("#mmCats"), box=$("#albums"); bar.innerHTML=""; box.innerHTML=""; $("#videosYT").innerHTML="";
+    const total=ALBUMS.reduce((n,a)=>n+a.files.length,0)+YT.length;
+    $("#mediaEmpty").hidden=total>0; if(!total) return;
+    const cats=CATS.map(c=>c[0]).concat(count("divers")?["divers"]:[]);
+    [["tout","Tout",total]].concat(cats.map(c=>[c,LABEL[c],count(c)])).forEach(([k,l,n])=>{
+      const b=document.createElement("button"); b.type="button"; b.className="mm-chip"+(CUR===k?" on":""); b.textContent=l+" ";
+      const s=document.createElement("span"); s.textContent=n; b.appendChild(s); if(!n&&k!=="tout") b.classList.add("vide");
+      b.onclick=()=>{ CUR=k; render(); }; bar.appendChild(b); });
+    const show=CUR==="tout"?cats:[CUR];
+    show.forEach(c=>{
+      const als=ALBUMS.filter(a=>a.cat===c), yts=YT.filter(v=>v.cat===c);
+      if(CUR==="tout" && !als.length && !yts.length) return;
+      const sec=document.createElement("section"); sec.className="mm-cat";
+      if(CUR==="tout"){ const h=document.createElement("h3"); h.className="mm-cat-t"; h.textContent=LABEL[c]; sec.appendChild(h); }
+      if(yts.length) sec.appendChild(ytEl(yts));
+      als.forEach(al=>sec.appendChild(albumEl(al, als.length>1 || al.title!==LABEL[c].replace(/^\S+\s/,""))));
+      if(!als.length && !yts.length){ const e=document.createElement("div"); e.className="empty"; e.textContent="Pas encore de photos ni de vidéos dans cette catégorie : elles arrivent bientôt !"; sec.appendChild(e); }
+      box.appendChild(sec);
+    });
+  }
+  ls("medias").then(async items=>{
+    if(!Array.isArray(items)) items=[];
+    const dirs=items.filter(i=>i.type==="dir").sort(byName);
+    for(const d of dirs){
+      const cat=catOf(d.name)||"divers", inside=await ls(d.path); if(!Array.isArray(inside)) continue;
+      const files=inside.filter(f=>f.type==="file"&&(IMG.test(f.name)||VID.test(f.name))).sort(byName);
+      const catTitle=cat==="divers"?nice(d.name):LABEL[cat].replace(/^\S+\s/,"");
+      if(files.length) ALBUMS.push({cat,title:catTitle,files});
+      const subs=inside.filter(f=>f.type==="dir").sort((a,b)=>b.name.localeCompare(a.name,"fr",{numeric:true}));
+      for(const sd of subs){ const sf=await ls(sd.path); if(Array.isArray(sf)){ const fl=sf.filter(f=>f.type==="file"&&(IMG.test(f.name)||VID.test(f.name))).sort(byName); if(fl.length) ALBUMS.push({cat,title:nice(sd.name),files:fl}); } }
+    }
+    const loose=items.filter(i=>i.type==="file"&&(IMG.test(i.name)||VID.test(i.name))).sort(byName);
+    if(loose.length) ALBUMS.push({cat:"divers",title:"Divers",files:loose});
+    render();
+  });
+  fetch("videos.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l && !l.startsWith("#")).forEach(l=>{
+      const parts=l.split("|").map(x=>x.trim()).filter(Boolean);
+      const url=parts.find(p=>/^https?:/.test(p))||""; const m=url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return;
+      let cat=null, title=""; parts.filter(p=>p!==url).forEach(p=>{ const c=catOf(p); if(c && !cat && p.length<20) cat=c; else title=title||p; });
+      YT.push({cat:cat||"divers",id:m[1],title});
+    });
+    render();
   }).catch(()=>{});
 })();
 
