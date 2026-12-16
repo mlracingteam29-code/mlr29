@@ -70,3 +70,9 @@ Photo : ludo.jpg
 Moto : Yamaha R7 (auparavant Suzuki GSX-R 600)
 Discipline : Vitesse
 Texte : Ludo, alias « GUGUS », a fait ses débuts sur piste en GSX-R 600. Depuis quelques saisons, il s'est lancé en R7 et enchaîne les tours avec la même envie ! (Photo : D-Photos)
+
+Nom : Kevin
+Photo : kevin.jpg
+Moto : Suzuki GSX-R 750 K7 (auparavant GSX-R 1000 K1)
+Discipline : Vitesse
+Texte : Kevin a commencé courageusement sur piste au guidon d'une GSX-R 1000 K1 ! Cette saison, il évoluera sur une GSX-R 750 K7 : plus vive, plus joueuse, de quoi progresser à grands pas.
