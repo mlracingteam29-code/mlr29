@@ -23,5 +23,5 @@ Circuit de Guillac
 Printfloor
 Tournay Distribution
 BMD Performance
-Moto West
+# Moto West (retiré pour le moment)
 
